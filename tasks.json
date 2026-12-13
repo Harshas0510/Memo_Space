@@ -1,0 +1,15 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Run Quick Note (Flask)",
+			"type": "shell",
+			"command": "project\\.venv\\Scripts\\python.exe",
+			"args": [
+				"project\\app.py"
+			],
+			"isBackground": true,
+			"problemMatcher": []
+		}
+	]
+}

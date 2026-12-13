@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7ff">
+    <title>MemoSpace</title>
+    <link rel="icon" type="image/svg+xml" href="/static/favicon.svg">
+    <link rel="stylesheet" href="/static/styles.css">
+    <script src="/static/app.js" defer></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="MemoSpace home">
+        <span class="brand-mark" aria-hidden="true">✎</span>
+        <span>Memo<span class="brand-accent">Space</span></span>
+      </a>
+      <div class="topbar-actions">
+        <button id="theme-toggle" class="icon-button theme-toggle" type="button"
+          aria-label="Switch to dark mode" aria-pressed="false"
+          title="Switch to dark mode">🌙</button>
+      </div>
+    </header>
+
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="Main navigation">
+        <p class="sidebar-caption">WORKSPACE</p>
+        <nav id="primary-nav">
+          <button class="nav-link active" type="button" data-view="home"><span aria-hidden="true">⌂</span> Home</button>
+          <button class="nav-link" type="button" data-view="all"><span aria-hidden="true">▤</span> All Notes</button>
+          <button class="nav-link" type="button" data-view="favorites"><span aria-hidden="true">☆</span> Favorites</button>
+          <button class="nav-link" type="button" data-view="pinned"><span aria-hidden="true">⌖</span> Pinned Notes</button>
+          <button class="nav-link" type="button" data-view="private"><span aria-hidden="true">▣</span> Private Notes</button>
+          <button class="nav-link" type="button" data-view="reminders">
+            <span aria-hidden="true">◷</span> Reminders <span id="pending-badge" class="nav-badge" hidden>0</span>
+          </button>
+          <button class="nav-link" type="button" data-view="archive"><span aria-hidden="true">▱</span> Archive</button>
+          <button class="nav-link" type="button" data-view="trash"><span aria-hidden="true">▤</span> Trash</button>
+          <button id="export-notes" class="nav-link" type="button" title="Download a JSON backup">
+            <span aria-hidden="true">⇩</span> Export Notes
+          </button>
+          <button id="import-notes" class="nav-link" type="button" title="Restore a JSON backup">
+            <span aria-hidden="true">⇧</span> Import Notes
+          </button>
+          <input id="import-notes-file" type="file" accept=".json,application/json" hidden>
+        </nav>
+      </aside>
+
+      <main id="main-content">
+        <section class="notes-area" id="notes-page" aria-labelledby="page-title">
+          <div class="page-heading">
+            <div><span class="eyebrow">YOUR SPACE</span><h1 id="page-title">Home</h1></div>
+            <div class="page-heading-actions">
+              <button id="change-password" class="secondary-button" type="button" hidden>Change password</button>
+              <button id="private-lock" class="secondary-button" type="button" hidden>Lock</button>
+              <button id="clear-trash" class="secondary-button" type="button" hidden>Clear trash</button>
+              <button id="create-note" class="primary-button" type="button">＋ New note</button>
+            </div>
+          </div>
+          <div id="home-summary" class="home-summary" aria-label="Notes overview" hidden>
+            <article class="stat-card"><strong id="home-note-count">0</strong><span>Notes</span></article>
+            <article class="stat-card favorite-count"><strong id="home-favorite-count">0</strong><span>Favorites</span></article>
+            <article class="stat-card"><strong id="home-pinned-count">0</strong><span>Pinned</span></article>
+            <article class="stat-card"><strong id="home-reminder-count">0</strong><span>Pending reminders</span></article>
+          </div>
+          <div class="toolbar" id="notes-toolbar">
+            <div class="filters">
+              <label class="search-box">
+                <span aria-hidden="true">⌕</span>
+                <input id="note-search" type="search" placeholder="Search notes..." aria-label="Search notes">
+              </label>
+              <select id="category-filter" aria-label="Filter by category">
+                <option value="">All categories</option>
+                <option>Personal</option><option>College</option><option>Work</option>
+                <option>Ideas</option><option>Reminders</option><option>Others</option>
+              </select>
+              <select id="priority-filter" aria-label="Filter by priority">
+                <option value="">All priorities</option>
+                <option>Low</option><option>Medium</option><option>High</option>
+              </select>
+              <button id="clear-note-filters" class="secondary-button" type="button">Clear search</button>
+            </div>
+          </div>
+          <div class="section-heading">
+            <h2 id="notes-heading">Recent notes</h2>
+            <span id="result-count" class="result-count"></span>
+          </div>
+          <div id="notes-grid" class="notes-grid" aria-live="polite"></div>
+        </section>
+
+        <section class="reminders-page" id="reminders-page" hidden aria-labelledby="reminders-title">
+          <div class="page-heading">
+            <div><span class="eyebrow">STAY ON TRACK</span><h1 id="reminders-title">Reminders</h1></div>
+            <button id="create-reminder" class="primary-button" type="button">＋ New reminder</button>
+          </div>
+          <div class="reminders-tools">
+            <p class="reminders-intro">Reminders are saved in SQLite. Browser alerts require your permission and this page to remain open; background alerts need a separate notification service.</p>
+            <button id="notification-permission" class="permission-button" type="button">Enable browser alerts</button>
+          </div>
+          <div class="reminder-filters">
+            <label>Date <input id="reminder-date-filter" type="date"></label>
+            <label>Status
+              <select id="reminder-status-filter">
+                <option value="">All statuses</option>
+                <option value="Pending">Pending</option>
+                <option value="Completed">Completed</option>
+              </select>
+            </label>
+            <button id="clear-reminder-filters" class="secondary-button" type="button">Clear filters</button>
+          </div>
+          <div id="reminder-sections" class="reminder-sections" aria-live="polite"></div>
+        </section>
+
+        <footer>MemoSpace <span>·</span> A little space for everything on your mind.</footer>
+      </main>
+    </div>
+
+    <dialog id="note-dialog" class="note-dialog">
+      <form id="note-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">YOUR NOTE</span><h2 id="dialog-title">Create a note</h2></div>
+          <button id="close-dialog" class="icon-button" type="button" aria-label="Close">×</button>
+        </div>
+        <input id="note-id" type="hidden">
+        <label class="field-label" for="note-title">Title</label>
+        <input id="note-title" name="title" maxlength="160" placeholder="What is this note about?" required>
+        <label class="field-label" for="note-content">Description / content</label>
+        <textarea id="note-content" name="content" rows="6" placeholder="Write your note here..." required></textarea>
+        <label class="pin-check" for="note-pinned">
+          <input id="note-pinned" type="checkbox" checked>
+          <span>Pin this note</span>
+        </label>
+        <div class="dialog-actions">
+          <button id="cancel-dialog" class="secondary-button" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save note</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="reminder-dialog" class="note-dialog reminder-dialog">
+      <form id="reminder-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">REMINDER</span><h2 id="reminder-dialog-title">Set a reminder</h2></div>
+          <button id="close-reminder-dialog" class="icon-button" type="button" aria-label="Close">×</button>
+        </div>
+        <input id="reminder-id" type="hidden">
+        <label class="field-label" for="reminder-note">Related note
+          <select id="reminder-note" required></select>
+        </label>
+        <label class="field-label" for="reminder-description">Reminder details
+          <textarea id="reminder-description" rows="3" maxlength="500" placeholder="What should you remember?" required></textarea>
+        </label>
+        <div class="field-row">
+          <label class="field-label" for="reminder-date">Date
+            <input id="reminder-date" type="date" required>
+          </label>
+          <label class="field-label" for="reminder-time">Time
+            <input id="reminder-time" type="time" required>
+          </label>
+        </div>
+        <p class="form-hint">Choose a future date and time. You can edit or cancel this reminder later.</p>
+        <div class="dialog-actions">
+          <button id="cancel-reminder-dialog" class="secondary-button" type="button">Cancel</button>
+          <button class="primary-button" type="submit">Save reminder</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="security-dialog" class="note-dialog">
+      <form id="security-form">
+        <div class="dialog-heading">
+          <div><span class="eyebrow">PRIVATE NOTES</span><h2 id="security-dialog-title">Unlock private notes</h2></div>
+          <button id="close-security-dialog" class="icon-button" type="button" aria-label="Close">×</button>
+        </div>
+        <div id="security-fields"></div>
+        <p id="security-error" class="security-error" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button id="cancel-security-dialog" class="secondary-button" type="button">Cancel</button>
+          <button id="security-submit" class="primary-button" type="submit">Unlock</button>
+        </div>
+      </form>
+    </dialog>
+
+    <div id="toast" class="toast" role="status" aria-live="polite"></div>
+    <div id="notification-stack" class="notification-stack" aria-live="assertive" aria-atomic="false"></div>
+  </body>
+</html>
